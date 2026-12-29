@@ -1,11 +1,10 @@
-import { h, RefObject } from 'preact'
-import { useCallback, useEffect, useRef } from 'preact/hooks'
+import { h } from 'preact'
+import { useCallback } from 'preact/hooks'
 
 import { Event, EventHandler } from '../../types/event-handler.js'
 import { FocusableComponentProps } from '../../types/focusable-component-props.js'
 import { createClassName } from '../../utilities/create-class-name.js'
 import { createComponent } from '../../utilities/create-component.js'
-import { getCurrentFromRef } from '../../utilities/get-current-from-ref.js'
 import { noop } from '../../utilities/no-op.js'
 import styles from './range-slider.module.css'
 
@@ -20,9 +19,6 @@ export interface RangeSliderProps
   onValueInput?: EventHandler.onValueChange<string>
   value: string
 }
-
-const PROGRESS_TRACK_COLOR_VARIABLE_NAME =
-  '--create-figma-plugin-range-slider-progress-track-color'
 
 export const RangeSlider = createComponent<HTMLInputElement, RangeSliderProps>(
   function (
@@ -41,8 +37,6 @@ export const RangeSlider = createComponent<HTMLInputElement, RangeSliderProps>(
     },
     ref
   ) {
-    const inputElementRef: RefObject<HTMLInputElement> = useRef(null)
-
     if (minimum >= maximum) {
       throw new Error('`minimum` must be less than `maximum`')
     }
@@ -71,44 +65,7 @@ export const RangeSlider = createComponent<HTMLInputElement, RangeSliderProps>(
       [onKeyDown, propagateEscapeKeyDown]
     )
 
-    const refCallback = useCallback(
-      function (inputElement: null | HTMLInputElement) {
-        inputElementRef.current = inputElement
-        if (ref === null) {
-          return
-        }
-        if (typeof ref === 'function') {
-          ref(inputElement)
-          return
-        }
-        ref.current = inputElement
-      },
-      [ref]
-    )
-
-    const renderProgressTrack = useCallback(function (options: {
-      value: number
-      maximum: number
-      minimum: number
-    }) {
-      const { value, maximum, minimum } = options
-      const inputElement = getCurrentFromRef(inputElementRef)
-      const inputElementWidth = inputElement.offsetWidth
-      const sliderThumbElementWidth = inputElement.offsetHeight
-      const percentage = (value - minimum) / (maximum - minimum)
-      const px = `${
-        percentage * (inputElementWidth - sliderThumbElementWidth) +
-        sliderThumbElementWidth / 2
-      }px`
-      inputElement.style.background = `linear-gradient(to right, var(${PROGRESS_TRACK_COLOR_VARIABLE_NAME}) ${px}, transparent ${px})`
-    }, [])
-
-    useEffect(
-      function () {
-        renderProgressTrack({ maximum, minimum, value: parseFloat(value) })
-      },
-      [maximum, minimum, renderProgressTrack, value]
-    )
+    const progress = (parseFloat(value) - minimum) / (maximum - minimum)
 
     return (
       <label
@@ -116,10 +73,11 @@ export const RangeSlider = createComponent<HTMLInputElement, RangeSliderProps>(
           styles.rangeSlider,
           disabled === true ? styles.disabled : null
         ])}
+        style={{ '--create-figma-plugin-range-slider-progress': progress }}
       >
         <input
           {...rest}
-          ref={refCallback}
+          ref={ref}
           class={styles.input}
           disabled={disabled}
           max={maximum}
