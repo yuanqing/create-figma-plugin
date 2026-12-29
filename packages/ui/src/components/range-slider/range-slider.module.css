@@ -20,7 +20,17 @@
   border-radius: var(--space-8);
   -webkit-appearance: none;
   appearance: none;
-  background: none;
+  /* The thumb's center travels from half a thumb width to the opposite inset. */
+  --create-figma-plugin-range-slider-progress-end: calc(
+    var(--space-8) + (100% - var(--space-16)) *
+      var(--create-figma-plugin-range-slider-progress)
+  );
+  background: linear-gradient(
+    to right,
+    var(--create-figma-plugin-range-slider-progress-track-color)
+      var(--create-figma-plugin-range-slider-progress-end),
+    transparent var(--create-figma-plugin-range-slider-progress-end)
+  );
   --create-figma-plugin-range-slider-progress-track-color: var(
     --figma-color-bg-brand
   );

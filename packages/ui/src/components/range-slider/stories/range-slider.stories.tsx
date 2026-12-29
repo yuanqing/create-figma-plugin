@@ -31,6 +31,21 @@ export const Passive = function () {
   )
 }
 
+export const Responsive = function () {
+  const [value, setValue] = useState<string>('35')
+  return (
+    <RangeSlider
+      maximum={110}
+      minimum={10}
+      onValueInput={setValue}
+      value={value}
+    />
+  )
+}
+Responsive.parameters = {
+  fixedWidth: false
+}
+
 export const Focused = function () {
   const [value, setValue] = useState<string>('50')
   function handleInput(event: JSX.TargetedEvent<HTMLInputElement>) {
